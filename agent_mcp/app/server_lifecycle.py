@@ -102,7 +102,27 @@ async def application_startup(
     try:
         conn_admin_token = get_db_connection()
         cursor = conn_admin_token.cursor()
-        if admin_token_param:
+        # Check environment variable first
+        env_admin_token = os.environ.get("MCP_ADMIN_TOKEN")
+        if env_admin_token:
+            effective_admin_token = env_admin_token
+            token_source_description = "environment variable (MCP_ADMIN_TOKEN)"
+            cursor.execute(
+                """
+                INSERT OR REPLACE INTO project_context (context_key, value, last_updated, updated_by, description)
+                VALUES (?, ?, ?, ?, ?)
+            """,
+                (
+                    admin_token_key_in_db,
+                    json.dumps(effective_admin_token),
+                    datetime.datetime.now().isoformat(),
+                    "server_startup",
+                    "Persistent MCP Admin Token from Environment",
+                ),
+            )
+            conn_admin_token.commit()
+            logger.info(f"Using admin token from MCP_ADMIN_TOKEN environment variable")
+        elif admin_token_param:
             effective_admin_token = admin_token_param
             token_source_description = "command-line parameter"
             cursor.execute(

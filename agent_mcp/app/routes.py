@@ -155,16 +155,39 @@ async def agents_list_api_route(request: Request) -> JSONResponse:
     return JSONResponse(agents_list_data)
 
 async def tokens_api_route(request: Request) -> JSONResponse:
-    # // ... (implementation from previous response)
+    """Return admin and agent tokens - reads from database instead of memory"""
+    conn = None
     try:
         agent_tokens_list = []
-        for token, data in g.active_agents.items():
-            if data.get("status") != "terminated":
-                agent_tokens_list.append({"agent_id": data.get("agent_id"), "token": token})
-        return JSONResponse({"admin_token": g.admin_token, "agent_tokens": agent_tokens_list})
+        
+        # Get tokens from database instead of memory
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        # Get all non-terminated agents with their tokens
+        cursor.execute("""
+            SELECT agent_id, token 
+            FROM agents 
+            WHERE status != 'terminated' OR status IS NULL
+            ORDER BY created_at DESC
+        """)
+        
+        for row in cursor.fetchall():
+            agent_tokens_list.append({
+                "agent_id": row["agent_id"], 
+                "token": row["token"]
+            })
+        
+        return JSONResponse({
+            "admin_token": g.admin_token, 
+            "agent_tokens": agent_tokens_list
+        })
     except Exception as e:
         logger.error(f"Error retrieving tokens for dashboard: {e}", exc_info=True)
         return JSONResponse({"error": f"Error retrieving tokens: {str(e)}"}, status_code=500)
+    finally:
+        if conn:
+            conn.close()
 
 async def all_tasks_api_route(request: Request) -> JSONResponse:
     # // ... (implementation from previous response)
