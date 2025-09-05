@@ -33,4 +33,4 @@ fi
 
 # Launch Claude with the specified options
 echo "Launching Claude Code CLI..."
-exec claude --dangerously-skip-permissions
+exec claude --permission-mode acceptEdits

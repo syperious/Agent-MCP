@@ -316,7 +316,7 @@ async def _launch_testing_agent_for_completed_task(
             send_command_to_session(session_name, start_claude_message)
             wait_for_command_completion(setup_delay)
 
-            claude_command = "claude --dangerously-skip-permissions"
+            claude_command = "claude --permission-mode acceptEdits"
             logger.info(
                 f"Starting Claude for testing agent '{testing_agent_id}': {claude_command}"
             )

@@ -453,7 +453,7 @@ async def create_agent_tool_impl(
                         send_command_to_session(tmux_session_name, start_claude_message)
                         wait_for_command_completion(tmux_session_name, setup_delay)
 
-                        claude_command = "claude --dangerously-skip-permissions"
+                        claude_command = "claude --permission-mode acceptEdits"
                         logger.info(
                             f"Starting Claude for agent '{agent_id}': {claude_command}"
                         )
